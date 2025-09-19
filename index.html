@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>青青的🎁</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: url("https://i.ibb.co/84R8KgQ3/1.jpg") no-repeat center center fixed;
+  background-size: cover;
+}
+
+#loveButton {
+  position: absolute;
+  top: -100px; 
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 28px;
+  padding: 18px 50px;
+  border: none;
+  border-radius: 30px;
+  background: linear-gradient(45deg, #ff99cc, #ff66ff, #ffccff);
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 0 25px rgba(255,105,180,0.8);
+  z-index: 10;
+  font-family: 'Pacifico', cursive;
+  animation: drop 1s forwards, floatBtn 1.5s 1s infinite;
+}
+
+#loveButton::after {
+  content: "✨";
+  animation: sparkle 1.5s infinite;
+  position: absolute;
+  right: -25px;
+  top: -10px;
+  font-size: 24px;
+}
+
+@keyframes drop {
+  0% { top: -100px; }
+  100% { top: calc(50% - 100px); }
+}
+
+@keyframes floatBtn {
+  0%,100% { transform: translateX(-50%) translateY(0) scale(1);}
+  25% { transform: translateX(-50%) translateY(-5px) scale(1.05);}
+  50% { transform: translateX(-50%) translateY(5px) scale(1.05);}
+  75% { transform: translateX(-50%) translateY(0) scale(1.02);}
+}
+
+@keyframes sparkle {
+  0%,100% {opacity:0.5; transform: rotate(0deg);}
+  50% {opacity:1; transform: rotate(20deg);}
+}
+
+/* 文字样式 */
+.romanticText {
+  position: absolute;
+  font-family: 'Pacifico', cursive;
+  font-size: 32px;
+  font-weight: bold;
+  color: #fff;
+  opacity: 0;
+  animation: floatText 8s ease-in-out forwards;
+  text-shadow: 0 0 3px #ff99cc, 0 0 6px #ff66ff, 0 0 12px rgba(255,182,193,0.6);
+}
+
+.highlightText {
+  font-size: 50px;
+  color: #ff3366;
+  text-shadow: 0 0 6px #ff6699, 0 0 12px #ff99cc, 0 0 20px #ffccff;
+}
+
+@keyframes floatText {
+  0% { opacity:0; transform: translateY(50px) scale(0.9);}
+  20% { opacity:1;}
+  50% { opacity:1; transform: translateY(-30px) scale(1.05);}
+  80% { opacity:0.9;}
+  100% { opacity:0; transform: translateY(-80px) scale(0.9);}
+}
+
+canvas { position: absolute; top:0; left:0; }
+</style>
+</head>
+<body>
+<button id="loveButton">青青 点击惊喜</button>
+<canvas id="fireworks"></canvas>
+<audio id="bgMusic" loop>
+  <source src="https://er-sycdn.kuwo.cn/39491489c2dfb6a8403c74b3aea2f51e/68cd6241/resource/30106/trackmedia/M500001M6iit3L8nVj.mp3?bitrate$128&from=vip" type="audio/mpeg">
+</audio>
+
+<script>
+const button = document.getElementById("loveButton");
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+const bgMusic = document.getElementById("bgMusic");
+
+// ====== 文字池 ======
+// ====== 文字池 ======
+const messages = [
+  // 中文 15句
+  "青青 我❤️你",
+  "遇见你，是我最美的意外 💕",
+  "今夜的星光不及你眼眸的温柔 ✨",
+  "余生，请多指教 ❤️",
+  "爱在此刻，永恒不灭 💫",
+  "你是我心中的唯一 💖",
+  "愿与你携手到白头 🌹",
+  "你的笑，是我最美的风景 🌸",
+  "牵着你的手，一生不放开 🤝",
+  "我们的爱，如星辰般永恒 🌟",
+  "心动的瞬间，就是遇见你 💌",
+  "你是我不悔的选择 💓",
+  "爱你，是我唯一的坚持 💞",
+  "每一秒想你，都是甜蜜 💖",
+  "你是我生命的光 ✨",
+
+  // 英文 5句
+  "You are my sunshine ☀️",
+  "Forever & Always ❤️",
+  "You light up my world ✨",
+  "My heart beats for you 💓",
+  "I love you to the moon and back 🌙",
+
+  // 越南文 10句
+  "Em là định mệnh của anh 💕",
+  "Anh yêu em mãi mãi ❤️",
+  "Cuộc đời đẹp hơn khi có em 🌸",
+  "Cảm ơn em vì đã đến bên anh 🌹",
+  "Anh sẽ luôn bên em 💖",
+  "Yêu em đến hết đời ❤️",
+  "Mỗi ngày bên em là hạnh phúc 🌟",
+  "Trái tim anh chỉ thuộc về em 💓",
+  "Tình yêu của chúng ta vĩnh cửu 💞",
+  "Em là tất cả của anh ✨"
+];
+
+// 点击按钮触发
+button.addEventListener("click", () => {
+  button.style.display = "none";
+  bgMusic.play().catch(()=>console.log("请允许播放音乐"));
+  startRomanticText();
+  launchFireworks();
+});
+
+// ====== 文字漂浮 ======
+function startRomanticText() {
+  setInterval(()=>{
+    for(let i=0;i<2;i++){
+      const text = document.createElement("div");
+      let msg = messages[Math.floor(Math.random()*messages.length)];
+      text.innerText = msg;
+      text.className = "romanticText";
+      if(msg === "青青 我❤️你") text.classList.add("highlightText");
+      text.style.top = Math.random()*(window.innerHeight-200)+"px";
+      text.style.left = Math.random()*(window.innerWidth-300)+"px";
+      document.body.appendChild(text);
+      setTimeout(()=>text.remove(),8000);
+    }
+  },1500);
+}
+
+// ====== 烟花 ======
+let fireworks = [];
+function launchFireworks(){
+  setInterval(()=>{
+    let x, y;
+    if(Math.random()<0.6){
+      x = canvas.width / 2;
+      y = canvas.height / 2;
+      createHeartFirework(x,y,100);
+    } else {
+      x = Math.random()*canvas.width;
+      y = Math.random()*canvas.height*0.5;
+      createFirework(x,y);
+    }
+  },600);
+  animate();
+}
+
+function createFirework(x,y){
+  let colors=["#ff99cc","#ff66ff","#ffff99","#99ccff","#ffcc66","#ff3366"];
+  for(let i=0;i<150;i++){
+    fireworks.push({
+      x:x,y:y,
+      angle: Math.random()*2*Math.PI,
+      speed: Math.random()*6+4,
+      radius:2+Math.random()*3,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      alpha:1
+    });
+  }
+}
+
+function createHeartFirework(x,y,size){
+  let colors=["#ff3366","#ff66ff","#ff99cc"];
+  for(let t=0;t<Math.PI*2;t+=0.04){
+    let xPos = size*16*Math.pow(Math.sin(t),3);
+    let yPos = -size*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
+    fireworks.push({
+      x:x + xPos,
+      y:y + yPos,
+      angle: Math.random()*2*Math.PI,
+      speed: Math.random()*2 + 1,
+      radius:2 + Math.random()*1.5,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      alpha:1
+    });
+  }
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  fireworks.forEach((p,i)=>{
+    p.x+=Math.cos(p.angle)*p.speed;
+    p.y+=Math.sin(p.angle)*p.speed;
+    p.alpha-=0.012;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.radius,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${hexToRgb(p.color)},${p.alpha})`;
+    ctx.fill();
+    if(p.alpha<=0) fireworks.splice(i,1);
+  });
+  requestAnimationFrame(animate);
+}
+
+function hexToRgb(hex){
+  let bigint=parseInt(hex.slice(1),16);
+  let r=(bigint>>16)&255;
+  let g=(bigint>>8)&255;
+  let b=bigint&255;
+  return r+","+g+","+b;
+}
+
+window.addEventListener("resize",()=>{
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+});
+</script>
+</body>
+</html>
